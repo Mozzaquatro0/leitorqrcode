@@ -1,45 +1,603 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-br">
 <head>
-    <title>Leitor de QR Code Local</title>
-    <script src="https://unpkg.com/jsqr@1.4.0/dist/jsQR.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>QR Code Elegante | Personalizado</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(160deg, #f8fafc 0%, #eef2f8 100%);
+            min-height: 100vh;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Poppins', 'Inter', system-ui, sans-serif;
+        }
+
+        /* Container principal com borda arredondada e sombra suave */
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 44px;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.2), 0 2px 5px rgba(0, 0, 0, 0.02);
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+        }
+
+        /* Cabeçalho elegante */
+        .header {
+            padding: 28px 24px 16px 24px;
+            background: white;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e293b, #3b82f6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .header p {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        /* Conteúdo principal */
+        .content {
+            padding: 24px;
+        }
+
+        /* Campo de texto estilizado */
+        .input-wrapper {
+            background: #f1f5f9;
+            border-radius: 28px;
+            padding: 4px 16px;
+            border: 1.5px solid transparent;
+            transition: all 0.2s ease;
+            margin-bottom: 20px;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #3b82f6;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        textarea {
+            width: 100%;
+            border: none;
+            background: transparent;
+            padding: 14px 0;
+            font-size: 1rem;
+            resize: none;
+            outline: none;
+            font-family: inherit;
+            color: #0f172a;
+        }
+
+        textarea::placeholder {
+            color: #94a3b8;
+            font-weight: 400;
+        }
+
+        /* Sliders customizados */
+        .slider-group {
+            margin-bottom: 20px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 10px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 5px;
+            border-radius: 10px;
+            background: #e2e8f0;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="range"]:focus {
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+            border: 2px solid white;
+        }
+
+        /* Cores lado a lado */
+        .color-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .color-item {
+            flex: 1;
+        }
+
+        .color-item label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #475569;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        input[type="color"] {
+            width: 100%;
+            height: 48px;
+            border-radius: 20px;
+            border: 2px solid #e2e8f0;
+            cursor: pointer;
+            background: white;
+            padding: 4px;
+        }
+
+        /* Logo URL */
+        .logo-input {
+            background: #f1f5f9;
+            border-radius: 28px;
+            padding: 4px 16px;
+            border: 1.5px solid transparent;
+            transition: all 0.2s;
+            margin-bottom: 20px;
+        }
+
+        .logo-input:focus-within {
+            border-color: #3b82f6;
+            background: white;
+        }
+
+        .logo-input input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            padding: 14px 0;
+            font-size: 0.85rem;
+            outline: none;
+            font-family: inherit;
+        }
+
+        /* Área do QR Code */
+        .qr-preview {
+            background: linear-gradient(135deg, #ffffff 0%, #fafcff 100%);
+            border-radius: 32px;
+            padding: 24px;
+            margin: 16px 0 20px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+        }
+
+        #qrcode {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: white;
+            border-radius: 28px;
+            padding: 12px;
+            box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.15);
+        }
+
+        #qrcode canvas, #qrcode img {
+            width: 100%;
+            height: auto;
+            max-width: 240px;
+            border-radius: 20px;
+            display: block;
+        }
+
+        /* Botões estilosos */
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px 18px;
+            border-radius: 48px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: white;
+            color: #1e293b;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-primary {
+            background: #0f172a;
+            color: white;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.97);
+            background: #1e293b;
+        }
+
+        .btn-whatsapp {
+            background: #25D366;
+            color: white;
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.25);
+        }
+
+        .btn-whatsapp:active {
+            transform: scale(0.97);
+            background: #128C7E;
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-outline:active {
+            background: #f8fafc;
+            transform: scale(0.97);
+        }
+
+        /* Toast notificação */
+        .toast-message {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1e293b;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+            white-space: nowrap;
+            backdrop-filter: blur(8px);
+            background: rgba(15, 23, 42, 0.9);
+        }
+
+        .toast-message.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Dica elegante */
+        .tip {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #94a3b8;
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid #eef2f8;
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 12px; }
+            .header h1 { font-size: 1.6rem; }
+            .qr-preview { padding: 16px; }
+            .btn { padding: 12px 14px; font-size: 0.85rem; }
+        }
+    </style>
 </head>
 <body>
-    <h3>Leitor de QR Code - Upload de imagem</h3>
-    <input type="file" id="fileInput" accept="image/*">
-    <div id="result" style="margin-top:20px; padding:10px; background:#f0f0f0;"></div>
 
-    <script>
-        document.getElementById('fileInput').addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (!file) return;
+<div class="app-container">
+    <div class="header">
+        <h1>✨ QR Elegante</h1>
+        <p>Personalize com cores, logo e compartilhe</p>
+    </div>
 
-            const reader = new FileReader();
-            reader.onload = function(event) {
+    <div class="content">
+        <!-- Conteúdo -->
+        <div class="input-wrapper">
+            <textarea id="textInput" rows="2" placeholder="URL ou texto para o QR Code…">https://wa.me/5511999999999?text=Olá!✨</textarea>
+        </div>
+
+        <div class="slider-group">
+            <div class="slider-label">
+                <span>📏 Tamanho</span>
+                <span id="sizeValue" style="color:#3b82f6;">240px</span>
+            </div>
+            <input type="range" id="sizeSlider" min="160" max="350" step="10" value="240">
+        </div>
+
+        <div class="color-row">
+            <div class="color-item">
+                <label>🎨 Cor principal</label>
+                <input type="color" id="darkColor" value="#0f172a">
+            </div>
+            <div class="color-item">
+                <label>⬜ Fundo</label>
+                <input type="color" id="lightColor" value="#ffffff">
+            </div>
+        </div>
+
+        <div class="logo-input">
+            <input type="text" id="logoUrl" placeholder="🖼️ URL do logo (opcional)">
+        </div>
+
+        <div class="slider-group">
+            <div class="slider-label">
+                <span>🖱️ Tamanho do logo</span>
+                <span id="logoSizeValue" style="color:#3b82f6;">22%</span>
+            </div>
+            <input type="range" id="logoSize" min="10" max="32" step="2" value="22">
+        </div>
+
+        <!-- Pré-visualização do QR -->
+        <div class="qr-preview">
+            <div id="qrcode"></div>
+        </div>
+
+        <!-- Botões elegantes -->
+        <div class="button-group">
+            <button id="generateBtn" class="btn btn-primary">
+                <span>🌀</span> Gerar QR
+            </button>
+            <button id="shareBtn" class="btn btn-whatsapp">
+                <span>📲</span> WhatsApp
+            </button>
+            <button id="downloadBtn" class="btn btn-outline">
+                <span>💾</span> Salvar
+            </button>
+        </div>
+        <div class="tip">
+            💡 Toque no botão WhatsApp para compartilhar direto<br>ou salve a imagem e leia com a câmera do celular
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast-message">✅ Imagem pronta!</div>
+
+<script>
+    (function() {
+        // Elementos
+        const textarea = document.getElementById('textInput');
+        const sizeSlider = document.getElementById('sizeSlider');
+        const sizeValue = document.getElementById('sizeValue');
+        const darkColor = document.getElementById('darkColor');
+        const lightColor = document.getElementById('lightColor');
+        const logoUrlInput = document.getElementById('logoUrl');
+        const logoSizer = document.getElementById('logoSize');
+        const logoSizeValue = document.getElementById('logoSizeValue');
+        const generateBtn = document.getElementById('generateBtn');
+        const shareBtn = document.getElementById('shareBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const qrcodeDiv = document.getElementById('qrcode');
+        const toast = document.getElementById('toast');
+
+        let currentCanvas = null;
+
+        function showToastMessage(msg, isError = false) {
+            toast.textContent = msg || (isError ? '❌ Erro' : '✅ Pronto!');
+            toast.style.background = isError ? 'rgba(220, 38, 38, 0.95)' : 'rgba(15, 23, 42, 0.95)';
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        function updateSliders() {
+            sizeValue.innerText = sizeSlider.value + 'px';
+            logoSizeValue.innerText = logoSizer.value + '%';
+        }
+
+        sizeSlider.addEventListener('input', updateSliders);
+        logoSizer.addEventListener('input', updateSliders);
+        updateSliders();
+
+        // Gerar QR puro
+        function generateRawQR(text, width, dark, light) {
+            return new Promise((resolve, reject) => {
+                const tempDiv = document.createElement('div');
+                try {
+                    new QRCode(tempDiv, {
+                        text: text,
+                        width: width,
+                        height: width,
+                        colorDark: dark,
+                        colorLight: light,
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+                    setTimeout(() => {
+                        const canvas = tempDiv.querySelector('canvas');
+                        if (canvas) resolve(canvas);
+                        else reject(new Error('Falha ao gerar QR'));
+                    }, 40);
+                } catch(e) { reject(e); }
+            });
+        }
+
+        // Aplicar logo com fundo sólido (garante compatibilidade)
+        function applyLogo(qrCanvas, logoUrl, percent, finalSize) {
+            return new Promise((resolve) => {
+                const resultCanvas = document.createElement('canvas');
+                resultCanvas.width = finalSize;
+                resultCanvas.height = finalSize;
+                const ctx = resultCanvas.getContext('2d');
+                
+                // Fundo branco absoluto
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, finalSize, finalSize);
+                ctx.drawImage(qrCanvas, 0, 0, qrCanvas.width, qrCanvas.height, 0, 0, finalSize, finalSize);
+                
+                if (!logoUrl || logoUrl.trim() === '') {
+                    return resolve(resultCanvas);
+                }
+                
                 const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    canvas.width = img.width;
-                    canvas.height = img.height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, img.width, img.height);
-                    const imageData = ctx.getImageData(0, 0, img.width, img.height);
-                    const code = jsQR(imageData.data, imageData.width, imageData.height);
+                img.crossOrigin = "Anonymous";
+                img.onload = () => {
+                    const logoDim = (percent / 100) * finalSize;
+                    const x = (finalSize - logoDim) / 2;
+                    const y = (finalSize - logoDim) / 2;
                     
-                    if (code) {
-                        document.getElementById('result').innerHTML = `
-                            <strong>✅ Conteúdo do QR Code:</strong><br>
-                            <code style="word-break:break-all;">${code.data}</code><br>
-                            ${code.data.startsWith('http') ? `<a href="${code.data}" target="_blank">🔗 Abrir link</a>` : ''}
-                        `;
-                    } else {
-                        document.getElementById('result').innerHTML = '❌ Nenhum QR Code encontrado na imagem.';
-                    }
+                    // Fundo branco redondo atrás do logo
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.beginPath();
+                    ctx.arc(x + logoDim/2, y + logoDim/2, logoDim/2 + 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(x + logoDim/2, y + logoDim/2, logoDim/2, 0, Math.PI * 2);
+                    ctx.clip();
+                    ctx.drawImage(img, x, y, logoDim, logoDim);
+                    ctx.restore();
+                    
+                    resolve(resultCanvas);
                 };
-                img.src = event.target.result;
-            };
-            reader.readAsDataURL(file);
+                img.onerror = () => resolve(resultCanvas);
+                img.src = logoUrl;
+            });
+        }
+
+        // Gerar QR Code completo
+        async function generateFullQR() {
+            const content = textarea.value.trim();
+            if (!content) {
+                showToastMessage('Digite um conteúdo', true);
+                return;
+            }
+            
+            const size = parseInt(sizeSlider.value);
+            const dark = darkColor.value;
+            const light = lightColor.value;
+            const logoUrl = logoUrlInput.value.trim();
+            const logoPercent = parseInt(logoSizer.value);
+            
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '<span>⏳</span> Gerando...';
+            
+            try {
+                const raw = await generateRawQR(content, size, dark, light);
+                const finalCanvas = await applyLogo(raw, logoUrl, logoPercent, size);
+                currentCanvas = finalCanvas;
+                
+                qrcodeDiv.innerHTML = '';
+                qrcodeDiv.appendChild(finalCanvas);
+                showToastMessage('✅ QR Code atualizado');
+            } catch (err) {
+                console.error(err);
+                showToastMessage('Erro ao gerar QR', true);
+            } finally {
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '<span>🌀</span> Gerar QR';
+            }
+        }
+
+        // Salvar imagem
+        function downloadImage() {
+            if (!currentCanvas) {
+                showToastMessage('Gere um QR primeiro', true);
+                return;
+            }
+            const link = document.createElement('a');
+            link.download = 'qrcode_elegante.png';
+            link.href = currentCanvas.toDataURL('image/png');
+            link.click();
+            showToastMessage('📸 Imagem salva na galeria');
+        }
+
+        // Compartilhar via WhatsApp (nativo mobile + fallback desktop)
+        async function shareForWhatsApp() {
+            if (!currentCanvas) {
+                showToastMessage('Gere o QR Code primeiro', true);
+                return;
+            }
+            
+            // Converte canvas para blob
+            currentCanvas.toBlob(async (blob) => {
+                if (!blob) {
+                    showToastMessage('Erro ao processar imagem', true);
+                    return;
+                }
+                
+                const file = new File([blob], 'qrcode.png', { type: 'image/png' });
+                
+                // Mobile: Web Share API
+                if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({
+                            title: 'Meu QR Code',
+                            text: 'Compartilhe esse QR Code',
+                            files: [file]
+                        });
+                        showToastMessage('📲 Compartilhado com sucesso');
+                    } catch (err) {
+                        if (err.name !== 'AbortError') {
+                            showToastMessage('Erro ao compartilhar', true);
+                        }
+                    }
+                } 
+                // Desktop ou fallback: baixa + sugestão WhatsApp Web
+                else {
+                    const link = document.createElement('a');
+                    link.download = 'qrcode_whatsapp.png';
+                    link.href = currentCanvas.toDataURL('image/png');
+                    link.click();
+                    
+                    setTimeout(() => {
+                        if (confirm('✅ Imagem baixada!\n\nDeseja abrir o WhatsApp Web para enviar a imagem?')) {
+                            window.open('https://web.whatsapp.com', '_blank');
+                        }
+                    }, 300);
+                    showToastMessage('📥 Imagem baixada! Envie pelo WhatsApp');
+                }
+            }, 'image/png');
+        }
+
+        // Event listeners
+        generateBtn.addEventListener('click', generateFullQR);
+        downloadBtn.addEventListener('click', downloadImage);
+        shareBtn.addEventListener('click', shareForWhatsApp);
+        
+        // Auto gerar ao mudar inputs principais
+        const inputs = [textarea, sizeSlider, darkColor, lightColor, logoUrlInput, logoSizer];
+        inputs.forEach(input => {
+            input.addEventListener('change', () => generateFullQR());
+            input.addEventListener('input', () => generateFullQR());
         });
-    </script>
+        
+        // Gerar inicial
+        window.addEventListener('load', () => generateFullQR());
+    })();
+</script>
 </body>
 </html>
