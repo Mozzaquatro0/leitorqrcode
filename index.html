@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Leitor de QR Code Local</title>
+    <script src="https://unpkg.com/jsqr@1.4.0/dist/jsQR.js"></script>
+</head>
+<body>
+    <h3>Leitor de QR Code - Upload de imagem</h3>
+    <input type="file" id="fileInput" accept="image/*">
+    <div id="result" style="margin-top:20px; padding:10px; background:#f0f0f0;"></div>
+
+    <script>
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, img.width, img.height);
+                    const imageData = ctx.getImageData(0, 0, img.width, img.height);
+                    const code = jsQR(imageData.data, imageData.width, imageData.height);
+                    
+                    if (code) {
+                        document.getElementById('result').innerHTML = `
+                            <strong>✅ Conteúdo do QR Code:</strong><br>
+                            <code style="word-break:break-all;">${code.data}</code><br>
+                            ${code.data.startsWith('http') ? `<a href="${code.data}" target="_blank">🔗 Abrir link</a>` : ''}
+                        `;
+                    } else {
+                        document.getElementById('result').innerHTML = '❌ Nenhum QR Code encontrado na imagem.';
+                    }
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    </script>
+</body>
+</html>
